@@ -38,7 +38,21 @@ const milestones = [
       "Drag to look around or turn the store view",
       "Spin products, inspect colors, and continue to the cart",
     ],
-    archive: "Current build - preserve this state as the MVP 3 baseline in Git",
+    archive:
+      "MVP 3 baseline - its 360-degree shopping experience continues in MVP 4",
+  },
+  {
+    number: "04",
+    name: "MVP 4 / In progress",
+    title: "Studio presentation and themes",
+    description:
+      "The next iteration starts with a saved light/dark theme switch, then improves how the showroom and T-shirts are presented.",
+    features: [
+      "Done: dark and light themes with a saved preference",
+      "Planned: original studio and product imagery",
+      "Planned: refined camera angles for the store and products",
+    ],
+    archive: "In progress - release snapshot not tagged yet",
   },
 ];
 
@@ -60,7 +74,7 @@ export default function MilestonesPage() {
 
       <section
         aria-label="LuxTee MVP milestones"
-        className="mt-10 grid gap-5 lg:grid-cols-3"
+        className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4"
       >
         {milestones.map((milestone) => (
           <article
@@ -112,7 +126,8 @@ export default function MilestonesPage() {
       <p className="mt-8 max-w-3xl text-sm leading-6 text-zinc-500">
         MVP 1 and MVP 2 are documented from project history; their original
         code and runnable demos are not available. The feature summaries are
-        retrospective, not archived builds.
+        retrospective, not archived builds. MVP 3 is the baseline; MVP 4 is
+        currently in progress.
       </p>
     </div>
   );

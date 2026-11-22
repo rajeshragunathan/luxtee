@@ -1,5 +1,6 @@
 import Link from "next/link";
 import CartCount from "@/components/cart/CartCount";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 
 export default function Navbar() {
   return (
@@ -31,6 +32,7 @@ export default function Navbar() {
           <Link className="transition hover:text-white" href="/cart">
             Cart <CartCount />
           </Link>
+          <ThemeToggle />
         </nav>
       </div>
     </header>
