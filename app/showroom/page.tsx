@@ -8,11 +8,12 @@ export default function ShowroomPage() {
         LuxTee / Flagship store
       </p>
       <h1 className="mt-3 text-4xl font-semibold text-white sm:text-5xl">
-        Take a look around.
+        Walk into LuxTee.
       </h1>
       <p className="mt-4 max-w-2xl leading-7 text-zinc-400">
-        Walk through the store, browse the display rails, and click any T-shirt
-        to see its details.
+        Start outside and look through the glazed entrance before stepping into
+        the showroom. Browse curated, parallel clothing rails beneath a white
+        ceiling with layered beige soffits and warm brown trim.
       </p>
       <div className="mt-10">
         <Showroom products={products} />

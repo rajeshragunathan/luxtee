@@ -30,7 +30,7 @@ is not available to restore or demo.
 
 ## MVP 3 - The interactive 360-degree store
 
-**Experience:** The current LuxTee build.
+**Experience:** The previous release baseline for the current MVP 4 work.
 
 - Walkable 3D showroom with keyboard and on-screen movement controls
 - Drag-to-look and store rotation controls
@@ -52,8 +52,11 @@ historical media without presenting them as live demos.
 
 ## MVP 4 - Studio presentation and themes (in progress)
 
-**Current enhancement:** A dark/light theme switch with the selected
-preference saved between visits.
+**Completed enhancements:** A dark/light theme switch with the selected
+preference saved between visits; the showroom now has a walk-in glazed
+entrance, daylight glazing, pale oak flooring, plaster walls, parallel clothing
+rails, and a white ceiling with layered beige soffits, brown trim, and cove
+lighting.
 
 **Planned:** Original studio and T-shirt imagery, plus refined camera angles
 for presenting the store and products.
