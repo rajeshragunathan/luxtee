@@ -32,7 +32,7 @@ const milestones = [
     name: "MVP 3",
     title: "The interactive 360° store",
     description:
-      "The current experience brings together a walkable 3D showroom and rotating 3D product previews.",
+      "The previous release introduced a walkable 3D showroom and rotating 3D product previews.",
     features: [
       "Walk the showroom with keyboard or on-screen controls",
       "Drag to look around or turn the store view",
@@ -46,11 +46,12 @@ const milestones = [
     name: "MVP 4 / In progress",
     title: "Studio presentation and themes",
     description:
-      "The next iteration starts with a saved light/dark theme switch, then improves how the showroom and T-shirts are presented.",
+      "The current iteration adds theme choice, a walk-in glass entrance, and a more considered boutique environment while preparing for original imagery.",
     features: [
       "Done: dark and light themes with a saved preference",
-      "Planned: original studio and product imagery",
-      "Planned: refined camera angles for the store and products",
+      "Done: exterior-to-interior glass entrance and daylight glazing",
+      "Done: parallel clothing rails, pale oak, plaster walls, and layered ceiling",
+      "Planned: original studio/product imagery and refined camera angles",
     ],
     archive: "In progress - release snapshot not tagged yet",
   },
