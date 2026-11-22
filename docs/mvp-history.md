@@ -37,9 +37,9 @@ is not available to restore or demo.
 - Rotating 3D product previews with color selection
 - Existing catalog and cart shopping flow
 
-**Preservation status:** Current source is available in this workspace. After
-Git is set up and the current source is committed, tag the current baseline
-before starting the next enhancement:
+**Preservation status:** Keep the MVP 3 source at its original Git commit/tag.
+If `mvp-3` has not been tagged yet, tag the MVP 3 baseline commit, not a commit
+that includes MVP 4 changes:
 
 ```powershell
 git tag -a mvp-3 -m "MVP 3: interactive 360 degree store"
@@ -50,9 +50,20 @@ that would falsely imply those earlier implementations are recoverable. If
 screenshots or recordings of those versions become available, add them as
 historical media without presenting them as live demos.
 
+## MVP 4 - Studio presentation and themes (in progress)
+
+**Current enhancement:** A dark/light theme switch with the selected
+preference saved between visits.
+
+**Planned:** Original studio and T-shirt imagery, plus refined camera angles
+for presenting the store and products.
+
+**Preservation status:** In progress. Do not tag this work as a completed MVP
+until its scope is finished, validated, and committed.
+
 ## Future checkpoints
 
 For each future MVP, record its goal and features here, validate the build, then
-commit and create a new annotated tag (for example, `mvp-4`). Keep the
+commit and create a new annotated tag (for example, `mvp-5`). Keep the
 milestones page in sync and link a live demo only when that version is
 preserved and deployed.

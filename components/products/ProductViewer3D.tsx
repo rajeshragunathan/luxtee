@@ -280,7 +280,7 @@ export default function ProductViewer3D({
             <ProductArtwork product={product} color={color} />
             <p
               role="alert"
-              className="absolute inset-x-3 bottom-3 rounded-lg bg-black/75 px-3 py-2 text-center text-xs text-white"
+              className="theme-contrast absolute inset-x-3 bottom-3 rounded-lg bg-black/75 px-3 py-2 text-center text-xs text-white"
             >
               {sceneError}
             </p>
@@ -289,7 +289,7 @@ export default function ProductViewer3D({
           <div ref={viewportRef} className="aspect-[4/5] w-full" />
         )}
         {!sceneError && (
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-zinc-700/70 bg-black/75 p-1 text-white shadow-lg">
+          <div className="theme-contrast absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-zinc-700/70 bg-black/75 p-1 text-white shadow-lg">
             <button
               type="button"
               aria-label="Rotate product left"

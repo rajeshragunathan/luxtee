@@ -574,7 +574,7 @@ export default function Showroom({ products }: WalkableStoreProps) {
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded-2xl border border-zinc-700 bg-[#1a1918]">
+      <div className="theme-contrast relative overflow-hidden rounded-2xl border border-zinc-700 bg-[#1a1918]">
         <div
           ref={viewportRef}
           className="h-[460px] w-full sm:h-[600px] lg:h-[680px]"
