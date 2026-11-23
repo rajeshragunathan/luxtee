@@ -3,8 +3,17 @@
 import { Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { createTShirtGeometry, disposeScene } from "@/components/three/scene-utils";
-import { getColorValue } from "@/components/products/product-colors";
+import {
+  createFabricTexture,
+  createTShirtGeometry,
+  createTShirtNeckSeam,
+  createWoodenHanger,
+  disposeScene,
+} from "@/components/three/scene-utils";
+import {
+  getColorValue,
+  getProductShowcaseColor,
+} from "@/components/products/product-colors";
 import ProductArtwork from "@/components/products/ProductArtwork";
 import type { Product } from "@/types/product";
 
@@ -43,6 +52,7 @@ export default function ProductViewer3D({
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const materialRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const neckSeamMaterialRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const modelRef = useRef<THREE.Group | null>(null);
   const autoRotateRef = useRef(true);
   const [autoRotate, setAutoRotate] = useState(true);
@@ -53,7 +63,11 @@ export default function ProductViewer3D({
   }, [autoRotate]);
 
   useEffect(() => {
-    materialRef.current?.color.set(getColorValue(color));
+    const shirtColor = getColorValue(color);
+    materialRef.current?.color.set(shirtColor);
+    neckSeamMaterialRef.current?.color.set(
+      new THREE.Color(shirtColor).multiplyScalar(0.72),
+    );
   }, [color]);
 
   useEffect(() => {
@@ -111,10 +125,12 @@ export default function ProductViewer3D({
     scene.add(rimLight);
 
     const model = new THREE.Group();
-    model.rotation.y = -0.25;
+    model.rotation.y = -0.32;
     modelRef.current = model;
+    const fabricTexture = createFabricTexture();
     const shirtMaterial = new THREE.MeshStandardMaterial({
-      color: getColorValue(product.colors[0] ?? "Black"),
+      color: getColorValue(getProductShowcaseColor(product)),
+      map: fabricTexture ?? undefined,
       roughness: 0.78,
       side: THREE.DoubleSide,
     });
@@ -122,24 +138,21 @@ export default function ProductViewer3D({
     const shirt = new THREE.Mesh(createTShirtGeometry(), shirtMaterial);
     shirt.position.y = -0.15;
     shirt.castShadow = true;
+    shirt.receiveShadow = true;
     model.add(shirt);
+    const hanger = createWoodenHanger();
+    hanger.position.y = -0.15;
+    model.add(hanger);
 
-    const neckCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.2, 0.75, 0.11),
-      new THREE.Vector3(-0.14, 0.65, 0.12),
-      new THREE.Vector3(0, 0.61, 0.12),
-      new THREE.Vector3(0.14, 0.65, 0.12),
-      new THREE.Vector3(0.2, 0.75, 0.11),
-    ]);
-    const neckSeam = new THREE.Mesh(
-      new THREE.TubeGeometry(neckCurve, 24, 0.012, 6, false),
-      new THREE.MeshStandardMaterial({
-        color: "#b9b1a6",
-        roughness: 1,
-      }),
+    const neckSeam = createTShirtNeckSeam(
+      getColorValue(getProductShowcaseColor(product)),
     );
     neckSeam.position.y = -0.15;
     model.add(neckSeam);
+    neckSeamMaterialRef.current =
+      neckSeam.material instanceof THREE.MeshStandardMaterial
+        ? neckSeam.material
+        : null;
 
     const chestTexture = createChestMark(product);
     if (chestTexture) {
@@ -152,7 +165,7 @@ export default function ProductViewer3D({
           depthWrite: false,
         }),
       );
-      chestMark.position.set(0, 0.17, 0.125);
+      chestMark.position.set(0, 0.17, 0.32);
       model.add(chestMark);
     }
 
@@ -222,7 +235,7 @@ export default function ProductViewer3D({
       const delta = Math.min((time - previousFrameTime) / 1000, 0.05);
       previousFrameTime = time;
       if (autoRotateRef.current && !pointerDown) {
-        model.rotation.y += delta * 0.5;
+        model.rotation.y += delta * 0.24;
       }
       renderer.render(scene, camera);
     }
@@ -260,6 +273,7 @@ export default function ProductViewer3D({
       }
       modelRef.current = null;
       materialRef.current = null;
+      neckSeamMaterialRef.current = null;
     };
   }, [product]);
 

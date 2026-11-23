@@ -50,10 +50,24 @@ const milestones = [
     features: [
       "Done: dark and light themes with a saved preference",
       "Done: exterior-to-interior glass entrance and daylight glazing",
-      "Done: parallel clothing rails, pale oak, plaster walls, and layered ceiling",
-      "Planned: original studio/product imagery and refined camera angles",
+      "Done: volumetric 3D T-shirts on hangers in the reference color palette",
+      "Done: parallel showroom rails, pale oak, plaster walls, and layered ceiling",
     ],
     archive: "In progress - release snapshot not tagged yet",
+  },
+  {
+    number: "05",
+    name: "MVP 5 / Planned",
+    title: "Photorealistic product studio",
+    description:
+      "A hybrid product experience combines studio-quality Blender renders with real-time, rotatable 3D garments in the store and on product pages.",
+    features: [
+      "Blender-authored shirt and hanger assets with realistic fabric and natural folds",
+      "Photorealistic product renders in the available color palette",
+      "Optimized GLB models for interactive 360° viewing",
+      "Consistent product visuals across collections, details, cart, and showroom",
+    ],
+    archive: "Planned - asset workflow and first product proof of concept are next",
   },
 ];
 
@@ -75,7 +89,7 @@ export default function MilestonesPage() {
 
       <section
         aria-label="LuxTee MVP milestones"
-        className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4"
+        className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5"
       >
         {milestones.map((milestone) => (
           <article
@@ -128,7 +142,7 @@ export default function MilestonesPage() {
         MVP 1 and MVP 2 are documented from project history; their original
         code and runnable demos are not available. The feature summaries are
         retrospective, not archived builds. MVP 3 is the baseline; MVP 4 is
-        currently in progress.
+        currently in progress; MVP 5 is planned.
       </p>
     </div>
   );

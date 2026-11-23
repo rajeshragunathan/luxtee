@@ -10,7 +10,7 @@ export const products: Product[] = [
     rating: 4.8,
     reviews: 234,
     material: "240 GSM Premium Cotton",
-    colors: ["Black", "White", "Olive", "Beige", "Navy"],
+    colors: ["Black", "White", "Olive", "Beige", "Navy", "Red", "Maroon", "Yellow"],
     sizes: ["S", "M", "L", "XL", "XXL"],
   },
   {
@@ -34,7 +34,7 @@ export const products: Product[] = [
     rating: 4.9,
     reviews: 464,
     material: "300 GSM French Terry Cotton",
-    colors: ["Black", "Cream", "Forest Green", "Stone Grey"],
+    colors: ["Black", "Cream", "Forest Green", "Stone Grey", "White"],
     sizes: ["M", "L", "XL", "XXL"],
   },
   {
@@ -46,7 +46,7 @@ export const products: Product[] = [
     rating: 4.7,
     reviews: 198,
     material: "220 GSM Organic Cotton",
-    colors: ["White", "Black", "Sand", "Mocha"],
+    colors: ["White", "Black", "Sand", "Mocha", "Navy"],
     sizes: ["S", "M", "L", "XL"],
   },
   {
@@ -58,7 +58,7 @@ export const products: Product[] = [
     rating: 4.8,
     reviews: 289,
     material: "250 GSM Washed Cotton",
-    colors: ["Faded Black", "Dusty Blue", "Vintage Brown"],
+    colors: ["Faded Black", "Dusty Blue", "Vintage Brown", "Maroon"],
     sizes: ["S", "M", "L", "XL"],
   },
   {
@@ -70,7 +70,7 @@ export const products: Product[] = [
     rating: 4.7,
     reviews: 145,
     material: "220 GSM Cotton",
-    colors: ["White", "Navy", "Olive"],
+    colors: ["White", "Navy", "Olive", "Yellow"],
     sizes: ["S", "M", "L", "XL"],
   },
   {

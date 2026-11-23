@@ -3,14 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import ProductViewer3D from "@/components/products/ProductViewer3D";
-import { getColorValue } from "@/components/products/product-colors";
+import {
+  getColorValue,
+  getProductShowcaseColor,
+} from "@/components/products/product-colors";
 import { formatPrice } from "@/lib/format-price";
 import { useCartStore } from "@/store/cart-store";
 import type { Product } from "@/types/product";
 
 export default function ProductDetails({ product }: { product: Product }) {
   const addItem = useCartStore((state) => state.addItem);
-  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
+  const [selectedColor, setSelectedColor] = useState(
+    getProductShowcaseColor(product),
+  );
   const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
   const [added, setAdded] = useState(false);
 

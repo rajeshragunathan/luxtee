@@ -56,17 +56,45 @@ historical media without presenting them as live demos.
 preference saved between visits; the showroom now has a walk-in glazed
 entrance, daylight glazing, pale oak flooring, plaster walls, parallel clothing
 rails, and a white ceiling with layered beige soffits, brown trim, and cove
-lighting.
-
-**Planned:** Original studio and T-shirt imagery, plus refined camera angles
-for presenting the store and products.
+lighting. T-shirts now use fuller 3D geometry and wooden hangers in the
+showroom; catalog and cart previews render the same models in the reference
+red, black, white, navy, maroon, and yellow palette.
 
 **Preservation status:** In progress. Do not tag this work as a completed MVP
 until its scope is finished, validated, and committed.
 
+## MVP 5 - Photorealistic product studio (planned)
+
+**Goal:** Bring the product presentation closer to studio photography while
+retaining interactive 360-degree exploration.
+
+**Selected approach:** A hybrid workflow. Create product assets and
+photorealistic studio renders in Blender; export optimized GLB models for
+real-time rendering and color changes in Three.js.
+
+**Planned deliverables:**
+
+- Build and validate one hero T-shirt model, including realistic fabric,
+  stitching, collar, drape, and hanger.
+- Produce consistent studio renders in the available product colors and useful
+  front, back, and detail views.
+- Export a web-optimized GLB for interactive 360-degree product viewing.
+- Use the approved renders and model consistently in collection cards,
+  product details, cart, and showroom displays.
+- Validate visual quality, color accuracy, responsive behavior, and loading
+  performance before expanding the asset set.
+
+**First proof of concept:** Use a single T-shirt across a small sample of the
+reference colors. Approve its Blender material, lighting, renders, and browser
+GLB presentation before creating the remaining product assets.
+
+**Preservation status:** Planned. Start MVP 5 work on its feature branch; only
+mark it complete and create the `mvp-5` tag after the scope is validated and
+committed.
+
 ## Future checkpoints
 
 For each future MVP, record its goal and features here, validate the build, then
-commit and create a new annotated tag (for example, `mvp-5`). Keep the
+commit and create a new annotated tag (for example, `mvp-6`). Keep the
 milestones page in sync and link a live demo only when that version is
 preserved and deployed.

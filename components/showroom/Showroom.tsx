@@ -19,9 +19,15 @@ import {
 } from "react";
 import * as THREE from "three";
 import { formatPrice } from "@/lib/format-price";
-import { getColorValue } from "@/components/products/product-colors";
 import {
+  getColorValue,
+  getProductShowcaseColor,
+} from "@/components/products/product-colors";
+import {
+  createFabricTexture,
   createTShirtGeometry,
+  createTShirtNeckSeam,
+  createWoodenHanger,
   disposeScene,
 } from "@/components/three/scene-utils";
 import type { Product } from "@/types/product";
@@ -40,7 +46,7 @@ const rackAssignments = [
 ] as const;
 
 const productColor = (product: Product) =>
-  new THREE.Color(getColorValue(product.colors[0] ?? "Black"));
+  new THREE.Color(getColorValue(getProductShowcaseColor(product)));
 
 function addBox(
   scene: THREE.Scene,
@@ -562,6 +568,7 @@ function buildStoreScene(
     color: "#b5a48c",
     roughness: 0.58,
   });
+  const fabricTexture = createFabricTexture();
   addBox(scene, [3.8, 0.72, 1.35], [0, 0.38, -6.45], tableMaterial);
   addBox(scene, [4, 0.1, 1.5], [0, 0.79, -6.45], rackMaterial);
   addDisplayDecor(scene);
@@ -597,6 +604,7 @@ function buildStoreScene(
         teeGeometry,
         new THREE.MeshStandardMaterial({
           color: productColor(product),
+          map: fabricTexture ?? undefined,
           roughness: 0.82,
           side: THREE.DoubleSide,
         }),
@@ -609,12 +617,15 @@ function buildStoreScene(
       pickableObjects.push(shirt);
       productsByObject.set(shirt, product);
 
-      const hanger = new THREE.Mesh(
-        new THREE.TorusGeometry(0.16, 0.018, 6, 18, Math.PI),
-        rackMaterial,
+      const neckSeam = createTShirtNeckSeam(
+        getColorValue(getProductShowcaseColor(product)),
       );
-      hanger.position.set(position.x, 2.02, position.z);
-      hanger.rotation.x = Math.PI;
+      neckSeam.position.copy(position);
+      neckSeam.rotation.y = shirt.rotation.y;
+      scene.add(neckSeam);
+
+      const hanger = createWoodenHanger();
+      hanger.position.copy(position);
       hanger.rotation.y = shirt.rotation.y;
       scene.add(hanger);
     });

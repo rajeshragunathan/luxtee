@@ -1,15 +1,24 @@
 import Link from "next/link";
-import ProductArtwork from "@/components/products/ProductArtwork";
-import { getColorValue } from "@/components/products/product-colors";
+import Product3DThumbnail from "@/components/products/Product3DThumbnail";
+import {
+  getColorValue,
+  getProductShowcaseColor,
+} from "@/components/products/product-colors";
 import { formatPrice } from "@/lib/format-price";
 import type { Product } from "@/types/product";
 
 export default function ProductCard({ product }: { product: Product }) {
+  const showcaseColor = getProductShowcaseColor(product);
+  const visibleColors = [
+    showcaseColor,
+    ...product.colors.filter((color) => color !== showcaseColor),
+  ].slice(0, 4);
+
   return (
     <article className="group">
       <Link href={`/products/${product.slug}`} className="block">
         <div className="relative">
-          <ProductArtwork product={product} />
+          <Product3DThumbnail product={product} color={showcaseColor} />
           <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[10px] uppercase tracking-[0.12em] text-zinc-700 opacity-0 transition group-hover:opacity-100">
             View details
           </span>
@@ -30,7 +39,7 @@ export default function ProductCard({ product }: { product: Product }) {
       </Link>
       <div className="mt-2 flex items-center justify-between gap-3">
         <div className="flex items-center gap-1.5" aria-label="Available colors">
-          {product.colors.slice(0, 4).map((color) => (
+          {visibleColors.map((color) => (
             <span
               key={color}
               title={color}
