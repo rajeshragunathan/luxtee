@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Product3DThumbnail from "@/components/products/Product3DThumbnail";
+import ProductPhotoThumbnail from "@/components/products/ProductPhotoThumbnail";
 import {
   getColorValue,
   getProductShowcaseColor,
@@ -18,7 +18,7 @@ export default function ProductCard({ product }: { product: Product }) {
     <article className="group">
       <Link href={`/products/${product.slug}`} className="block">
         <div className="relative">
-          <Product3DThumbnail product={product} color={showcaseColor} />
+          <ProductPhotoThumbnail product={product} color={showcaseColor} />
           <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[10px] uppercase tracking-[0.12em] text-zinc-700 opacity-0 transition group-hover:opacity-100">
             View details
           </span>
@@ -53,9 +53,11 @@ export default function ProductCard({ product }: { product: Product }) {
             </span>
           )}
         </div>
-        <span className="text-xs text-zinc-500">
-          ★ {product.rating.toFixed(1)} ({product.reviews})
-        </span>
+        {product.reviews > 0 && (
+          <span className="text-xs text-zinc-500">
+            ★ {product.rating.toFixed(1)} ({product.reviews})
+          </span>
+        )}
       </div>
     </article>
   );

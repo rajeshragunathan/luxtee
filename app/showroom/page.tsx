@@ -12,9 +12,9 @@ export default function ShowroomPage() {
       </h1>
       <p className="mt-4 max-w-2xl leading-7 text-zinc-400">
         Start outside and look through the glazed entrance before stepping into
-        the showroom. Browse naturally colored 3D T-shirts on wooden hangers
-        along curated, parallel rails beneath a white ceiling with layered
-        beige soffits and warm brown trim.
+        the showroom. Browse products from the photo collection on wooden
+        hangers along curated, parallel rails beneath a white ceiling with
+        layered beige soffits and warm brown trim.
       </p>
       <div className="mt-10">
         <Showroom products={products} />

@@ -43,7 +43,7 @@ const milestones = [
   },
   {
     number: "04",
-    name: "MVP 4 / In progress",
+    name: "MVP 4",
     title: "Studio presentation and themes",
     description:
       "The current iteration adds theme choice, a walk-in glass entrance, and a more considered boutique environment while preparing for original imagery.",
@@ -53,21 +53,21 @@ const milestones = [
       "Done: volumetric 3D T-shirts on hangers in the reference color palette",
       "Done: parallel showroom rails, pale oak, plaster walls, and layered ceiling",
     ],
-    archive: "In progress - release snapshot not tagged yet",
+    archive: "Completed release - preserved at the mvp-4 tag",
   },
   {
     number: "05",
-    name: "MVP 5 / Planned",
-    title: "Photorealistic product studio",
+    name: "MVP 5 / In progress",
+    title: "Real product photo catalog",
     description:
-      "A hybrid product experience combines studio-quality Blender renders with real-time, rotatable 3D garments in the store and on product pages.",
+      "The catalog now uses supplied product photos, with front, back, and side views instead of generated garment previews.",
     features: [
-      "Blender-authored shirt and hanger assets with realistic fabric and natural folds",
-      "Photorealistic product renders in the available color palette",
-      "Optimized GLB models for interactive 360° viewing",
-      "Consistent product visuals across collections, details, cart, and showroom",
+      "Done: 66 sample listings mapped to seven supplied image categories",
+      "Done: front, back, and side photo galleries for every product",
+      "Done: supplied photos used in collection cards, product pages, cart, and showroom displays",
+      "Draft prices randomized by category; sample sizes shown as S–XL",
     ],
-    archive: "Planned - asset workflow and first product proof of concept are next",
+    archive: "In progress - catalog photos are integrated; product details and inventory need confirmation",
   },
 ];
 
@@ -82,7 +82,7 @@ export default function MilestonesPage() {
           From storefront to virtual store.
         </h1>
         <p className="mt-4 leading-7 text-zinc-400">
-          Each MVP marks a step in making T-shirt shopping feel more like
+          Each MVP marks a step in making apparel shopping feel more like
           discovering products in person.
         </p>
       </header>
@@ -142,7 +142,7 @@ export default function MilestonesPage() {
         MVP 1 and MVP 2 are documented from project history; their original
         code and runnable demos are not available. The feature summaries are
         retrospective, not archived builds. MVP 3 is the baseline; MVP 4 is
-        currently in progress; MVP 5 is planned.
+        completed; MVP 5 is in progress.
       </p>
     </div>
   );

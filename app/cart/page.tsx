@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useCartStore } from "@/store/cart-store";
 import { formatPrice } from "@/lib/format-price";
-import Product3DThumbnail from "@/components/products/Product3DThumbnail";
+import ProductPhotoThumbnail from "@/components/products/ProductPhotoThumbnail";
+import { products } from "@/data/products";
+
+const productsById = new Map(products.map((product) => [product.id, product]));
 
 export default function CartPage() {
   const items = useCartStore((state) => state.items);
@@ -74,7 +77,15 @@ export default function CartPage() {
                 className="w-28 shrink-0 sm:w-36"
                 aria-label={`View ${item.product.name}`}
               >
-                <Product3DThumbnail product={item.product} color={item.color} />
+                <ProductPhotoThumbnail
+                  product={
+                    productsById.get(item.product.id) ?? {
+                      ...item.product,
+                      images: undefined,
+                    }
+                  }
+                  color={item.color}
+                />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col justify-between gap-5 sm:flex-row">
                 <div>

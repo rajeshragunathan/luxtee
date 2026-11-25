@@ -27,7 +27,7 @@ export default function Hero() {
             href="/collections"
             className="inline-flex rounded-full border border-zinc-600 px-7 py-3.5 text-sm font-medium text-white transition hover:border-zinc-300"
           >
-            Shop all T-shirts
+            Shop all styles
           </Link>
         </div>
       </div>

@@ -4,6 +4,11 @@ import { products } from "@/data/products";
 import Link from "next/link";
 
 export default function Home() {
+  const featuredProducts = [
+    ...products.slice(0, 4),
+    ...products.filter((product) => product.category === "Hoodies").slice(0, 4),
+  ];
+
   return (
     <div>
       <Hero />
@@ -21,10 +26,10 @@ export default function Home() {
             href="/collections"
             className="text-sm text-zinc-300 underline underline-offset-4 transition hover:text-white"
           >
-            View all 20 styles
+            View all {products.length} styles
           </Link>
         </div>
-        <Catalog products={products.slice(0, 8)} />
+        <Catalog products={featuredProducts} />
       </section>
     </div>
   );

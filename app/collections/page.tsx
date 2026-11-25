@@ -9,10 +9,11 @@ export default function CollectionsPage() {
         Find your fit
       </p>
       <h1 className="mt-3 text-4xl font-semibold text-white sm:text-5xl">
-        All T-shirts
+        All styles
       </h1>
       <p className="mt-4 max-w-xl text-zinc-400">
-        Thoughtful fits, heavyweight cotton, and everyday pieces made to last.
+        Browse our apparel collection with real product photos and multiple
+        views.
       </p>
       <Link
         href="/showroom"

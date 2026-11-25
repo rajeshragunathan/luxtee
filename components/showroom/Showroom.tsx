@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowDown,
   ArrowLeft,
@@ -19,17 +20,8 @@ import {
 } from "react";
 import * as THREE from "three";
 import { formatPrice } from "@/lib/format-price";
-import {
-  getColorValue,
-  getProductShowcaseColor,
-} from "@/components/products/product-colors";
-import {
-  createFabricTexture,
-  createTShirtGeometry,
-  createTShirtNeckSeam,
-  createWoodenHanger,
-  disposeScene,
-} from "@/components/three/scene-utils";
+import { getProductShowcaseColor } from "@/components/products/product-colors";
+import { disposeScene } from "@/components/three/scene-utils";
 import type { Product } from "@/types/product";
 
 type WalkableStoreProps = {
@@ -39,14 +31,15 @@ type WalkableStoreProps = {
 type MoveKey = "w" | "a" | "s" | "d" | "q" | "e";
 
 const rackAssignments = [
-  { title: "NEW ARRIVALS", products: [0, 1, 2, 3, 4], x: -5.7 },
-  { title: "THE DAILY ROTATION", products: [5, 6, 7, 8, 9], x: -1.9 },
-  { title: "STUDIO PICKS", products: [10, 11, 12, 13, 14], x: 1.9 },
-  { title: "FEATURED RAIL", products: [15, 16, 17, 18, 19], x: 5.7 },
+  { title: "COLLARED POLOS · 1", category: "Collared Polos", start: 0, end: 9, x: -8 },
+  { title: "COLLARED POLOS · 2", category: "Collared Polos", start: 9, end: 18, x: -6 },
+  { title: "ROUND-NECK TEES", category: "Round-Neck Tees", start: 0, end: 6, x: -4 },
+  { title: "HIGH-NECK TRACK TOPS", category: "High-Neck Track Tops", start: 0, end: 9, x: -2 },
+  { title: "HIGH-NECK POCKET TOPS", category: "High-Neck Pocket Tops", start: 0, end: 9, x: 2 },
+  { title: "HOODIES", category: "Hoodies", start: 0, end: 9, x: 4 },
+  { title: "SPORTS JERSEYS", category: "Sports Jerseys", start: 0, end: 9, x: 6 },
+  { title: "TRAINING LAYERS", category: "Training Layers", start: 0, end: 6, x: 8 },
 ] as const;
-
-const productColor = (product: Product) =>
-  new THREE.Color(getColorValue(getProductShowcaseColor(product)));
 
 function addBox(
   scene: THREE.Scene,
@@ -364,6 +357,8 @@ function buildStoreScene(
   products: Product[],
   pickableObjects: THREE.Object3D[],
   productsByObject: Map<THREE.Object3D, Product>,
+  isDisposed: () => boolean,
+  onPhotoError: (message: string) => void,
 ) {
   const woodTexture = createWoodTexture();
   const plasterTexture = createPlasterTexture();
@@ -392,8 +387,6 @@ function buildStoreScene(
     metalness: 0.55,
     roughness: 0.38,
   });
-  const teeGeometry = createTShirtGeometry();
-
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), floorMaterial);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.02;
@@ -568,7 +561,33 @@ function buildStoreScene(
     color: "#b5a48c",
     roughness: 0.58,
   });
-  const fabricTexture = createFabricTexture();
+  const photoLoader = new THREE.TextureLoader();
+  const hangerGeometry = new THREE.PlaneGeometry(1, 1);
+  const hangerMaterial = new THREE.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0,
+    alphaTest: 0.04,
+    depthWrite: false,
+  });
+  photoLoader.load(
+    "/images/showroom/wooden-hanger.png",
+    (texture) => {
+      if (isDisposed()) {
+        texture.dispose();
+        return;
+      }
+      texture.colorSpace = THREE.SRGBColorSpace;
+      hangerMaterial.map = texture;
+      hangerMaterial.opacity = 1;
+      hangerMaterial.needsUpdate = true;
+    },
+    undefined,
+    () => {
+      if (!isDisposed()) {
+        onPhotoError("The reference hanger photo could not be loaded.");
+      }
+    },
+  );
   addBox(scene, [3.8, 0.72, 1.35], [0, 0.38, -6.45], tableMaterial);
   addBox(scene, [4, 0.1, 1.5], [0, 0.79, -6.45], rackMaterial);
   addDisplayDecor(scene);
@@ -576,9 +595,9 @@ function buildStoreScene(
   addSign(scene, "LUXTEE", [0, 2.35, -9.72]);
 
   function addProductRail(assignment: (typeof rackAssignments)[number]) {
-    const assignedProducts = assignment.products
-      .map((index) => products[index])
-      .filter((product): product is Product => product !== undefined);
+    const assignedProducts = products
+      .filter((product) => product.category === assignment.category)
+      .slice(assignment.start, assignment.end);
     const railX = assignment.x;
     const railStart = new THREE.Vector3(railX, 2.45, -4.8);
     const railEnd = new THREE.Vector3(railX, 2.45, 4.8);
@@ -597,37 +616,84 @@ function buildStoreScene(
     }
 
     const count = assignedProducts.length;
+    const spreadStep = Math.min(1.25, 8.5 / Math.max(count - 1, 1));
+    const photoHeight = count > 6 ? 1 : 1.25;
     assignedProducts.forEach((product, index) => {
-      const spread = (index - (count - 1) / 2) * 1.25;
+      const spread = (index - (count - 1) / 2) * spreadStep;
       const position = new THREE.Vector3(railX, 1.4, spread);
-      const shirt = new THREE.Mesh(
-        teeGeometry,
-        new THREE.MeshStandardMaterial({
-          color: productColor(product),
-          map: fabricTexture ?? undefined,
-          roughness: 0.82,
-          side: THREE.DoubleSide,
-        }),
+      const rotationY = railX < 0 ? Math.PI / 2 : -Math.PI / 2;
+      const views = [
+        { source: product.images?.front, rotation: rotationY },
+        { source: product.images?.back, rotation: rotationY + Math.PI },
+      ].filter((view): view is { source: string; rotation: number } =>
+        Boolean(view.source),
       );
-      shirt.position.copy(position);
-      shirt.rotation.y = railX < 0 ? Math.PI / 2 : -Math.PI / 2;
-      shirt.castShadow = true;
-      shirt.userData.productId = product.id;
-      scene.add(shirt);
-      pickableObjects.push(shirt);
-      productsByObject.set(shirt, product);
+      for (const view of views) {
+        const material = new THREE.MeshBasicMaterial({
+          transparent: true,
+          opacity: 0,
+          alphaTest: 0.08,
+          depthWrite: false,
+        });
+        const photo = new THREE.Mesh(
+          new THREE.PlaneGeometry(1, 1),
+          material,
+        );
+        photo.position.copy(position);
+        photo.rotation.y = view.rotation;
+        photo.position.add(
+          new THREE.Vector3(0, 0, 0.006).applyAxisAngle(
+            new THREE.Vector3(0, 1, 0),
+            view.rotation,
+          ),
+        );
+        photo.scale.set(0.95, photoHeight, 1);
+        photo.userData.productId = product.id;
+        scene.add(photo);
+        pickableObjects.push(photo);
+        productsByObject.set(photo, product);
 
-      const neckSeam = createTShirtNeckSeam(
-        getColorValue(getProductShowcaseColor(product)),
-      );
-      neckSeam.position.copy(position);
-      neckSeam.rotation.y = shirt.rotation.y;
-      scene.add(neckSeam);
+        photoLoader.load(
+          view.source,
+          (texture) => {
+            if (isDisposed()) {
+              texture.dispose();
+              return;
+            }
+            texture.colorSpace = THREE.SRGBColorSpace;
+            material.map = texture;
+            material.opacity = 1;
+            photo.scale.set(
+              photoHeight * (texture.image.width / texture.image.height),
+              photoHeight,
+              1,
+            );
+            material.needsUpdate = true;
+          },
+          undefined,
+          () => {
+            if (!isDisposed()) {
+              onPhotoError(
+                `The ${product.name} photo could not be loaded in the showroom.`,
+              );
+            }
+          },
+        );
 
-      const hanger = createWoodenHanger();
-      hanger.position.copy(position);
-      hanger.rotation.y = shirt.rotation.y;
-      scene.add(hanger);
+        const hanger = new THREE.Mesh(hangerGeometry, hangerMaterial);
+        hanger.position.set(railX, 2.16, spread);
+        hanger.rotation.y = view.rotation;
+        hanger.position.add(
+          new THREE.Vector3(0, 0, 0.01).applyAxisAngle(
+            new THREE.Vector3(0, 1, 0),
+            view.rotation,
+          ),
+        );
+        hanger.scale.set(0.64, 0.68, 1);
+        hanger.userData.productId = product.id;
+        scene.add(hanger);
+      }
+
     });
 
     addSign(scene, assignment.title, [railX, 3.45, -4.5]);
@@ -641,6 +707,7 @@ export default function Showroom({ products }: WalkableStoreProps) {
   const movementKeysRef = useRef(new Set<string>());
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [sceneError, setSceneError] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const handleMobileMove = useCallback((key: MoveKey, pressed: boolean) => {
     if (pressed) {
@@ -694,7 +761,7 @@ export default function Showroom({ products }: WalkableStoreProps) {
     renderer.domElement.tabIndex = 0;
     renderer.domElement.setAttribute(
       "aria-label",
-      "Walkable LuxTee store. Start outside, look through the glass entry, then walk inside to browse the parallel shirt displays beneath a white, beige, and brown ceiling. Drag to look around, use WASD or arrow keys to walk, and click a shirt to inspect it.",
+      "Walkable LuxTee store. Start outside, look through the glass entry, then walk inside to browse the parallel clothing displays beneath a white, beige, and brown ceiling. Drag to look around, use WASD or arrow keys to walk, and click a product to inspect it.",
     );
     renderer.domElement.style.touchAction = "none";
     renderer.domElement.style.cursor = "grab";
@@ -714,9 +781,17 @@ export default function Showroom({ products }: WalkableStoreProps) {
     scene.add(keyLight);
     scene.add(keyLight.target);
 
+    let disposed = false;
     const pickableObjects: THREE.Object3D[] = [];
     const productsByObject = new Map<THREE.Object3D, Product>();
-    buildStoreScene(scene, products, pickableObjects, productsByObject);
+    buildStoreScene(
+      scene,
+      products,
+      pickableObjects,
+      productsByObject,
+      () => disposed,
+      setPhotoError,
+    );
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -935,6 +1010,7 @@ export default function Showroom({ products }: WalkableStoreProps) {
     frameId = window.requestAnimationFrame(animate);
 
     return () => {
+      disposed = true;
       window.cancelAnimationFrame(frameId);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
@@ -987,11 +1063,19 @@ export default function Showroom({ products }: WalkableStoreProps) {
                 WASD / arrows to walk · drag to look
               </p>
               <p className="text-zinc-300">Hold Q / E to turn in place</p>
-              <p className="text-zinc-300">Click a T-shirt to inspect</p>
+              <p className="text-zinc-300">Click a product to inspect</p>
             </div>
             <div className="pointer-events-none absolute bottom-4 left-4 rounded-full border border-white/15 bg-black/55 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-zinc-200 backdrop-blur-sm sm:bottom-6 sm:left-6">
               LuxTee / Flagship store
             </div>
+            {photoError && (
+              <p
+                role="status"
+                className="absolute right-4 top-4 max-w-[min(24rem,calc(100%-2rem))] rounded-lg bg-black/75 px-3 py-2 text-xs text-white"
+              >
+                {photoError}
+              </p>
+            )}
             <div
               aria-label="Store movement controls"
               className="absolute bottom-4 right-4 grid grid-cols-3 gap-1.5 sm:bottom-6 sm:right-6 lg:hidden"
@@ -1077,6 +1161,18 @@ export default function Showroom({ products }: WalkableStoreProps) {
                   {formatPrice(selectedProduct.price)} ·{" "}
                   {selectedProduct.material}
                 </p>
+                {selectedProduct.images?.front && (
+                  <div className="relative mt-3 aspect-square overflow-hidden rounded-lg bg-[#f2f0eb]">
+                    <Image
+                      src={selectedProduct.images.front}
+                      alt={`Front view of the ${getProductShowcaseColor(selectedProduct)} ${selectedProduct.name}`}
+                      fill
+                      sizes="16rem"
+                      unoptimized
+                      className="object-contain"
+                    />
+                  </div>
+                )}
                 <Link
                   href={`/products/${selectedProduct.slug}`}
                   className="mt-4 inline-flex rounded-full bg-white px-5 py-2.5 text-xs font-medium text-black hover:bg-zinc-200"
