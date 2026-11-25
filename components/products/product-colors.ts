@@ -3,6 +3,7 @@ import type { Product } from "@/types/product";
 const colorValues: Record<string, string> = {
   beige: "#cdbda3",
   black: "#191817",
+  "black / charcoal": "#343332",
   blue: "#527ca4",
   charcoal: "#4b4b4b",
   chocolate: "#604639",
@@ -33,6 +34,16 @@ export function getColorValue(color: string) {
 }
 
 export function getProductShowcaseColor(product: Product) {
+  const imageColor =
+    product.images?.color ?? (product.images?.front ? "White" : null);
+  if (imageColor && product.colors.includes(imageColor)) {
+    return imageColor;
+  }
+
+  if (product.images?.front && product.colors.includes("White")) {
+    return "White";
+  }
+
   const productNumber = Number(product.id.match(/\d+/)?.[0] ?? 1);
   const preferredColor = showcasePalette[(productNumber - 1) % showcasePalette.length];
   if (product.colors.includes(preferredColor)) {

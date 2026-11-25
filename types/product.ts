@@ -13,8 +13,7 @@ export type Product = {
   images?: {
     front: string;
     back: string;
-    side: string;
-    lifestyle: string;
-    fabric: string;
+    side?: string;
+    color?: string;
   };
 };

@@ -50,7 +50,7 @@ that would falsely imply those earlier implementations are recoverable. If
 screenshots or recordings of those versions become available, add them as
 historical media without presenting them as live demos.
 
-## MVP 4 - Studio presentation and themes (in progress)
+## MVP 4 - Studio presentation and themes (complete)
 
 **Completed enhancements:** A dark/light theme switch with the selected
 preference saved between visits; the showroom now has a walk-in glazed
@@ -60,37 +60,29 @@ lighting. T-shirts now use fuller 3D geometry and wooden hangers in the
 showroom; catalog and cart previews render the same models in the reference
 red, black, white, navy, maroon, and yellow palette.
 
-**Preservation status:** In progress. Do not tag this work as a completed MVP
-until its scope is finished, validated, and committed.
+**Preservation status:** Completed and preserved at the `mvp-4` tag.
 
-## MVP 5 - Photorealistic product studio (planned)
+## MVP 5 - Real product photo catalog (in progress)
 
-**Goal:** Bring the product presentation closer to studio photography while
-retaining interactive 360-degree exploration.
+**Goal:** Use supplied product images across the catalog, product pages, cart,
+and showroom instead of generated garment imagery.
 
-**Selected approach:** A hybrid workflow. Create product assets and
-photorealistic studio renders in Blender; export optimized GLB models for
-real-time rendering and color changes in Three.js.
+**Selected approach:** Use the front, back, and side images supplied in
+`docs/`, optimized as WebP for the website. Keep the 3D showroom environment,
+but display clothing using the supplied images.
 
-**Planned deliverables:**
+**Current implementation:** 66 sample products now map to the seven image
+folders in `docs/`: collared polos, round-neck tees, high-neck track tops,
+pocket high-neck tops, hoodies, sports jerseys, and training layers. Each
+product has front, back, and side photos used in collection cards, product
+galleries, cart thumbnails, and showroom displays. Draft prices are assigned
+deterministically from category-specific ranges between ₹799 and ₹1,699;
+sample sizes are S–XL, and unconfirmed material/review details are not invented.
+The showroom architecture remains 3D, while its garments use the supplied
+product photos.
 
-- Build and validate one hero T-shirt model, including realistic fabric,
-  stitching, collar, drape, and hanger.
-- Produce consistent studio renders in the available product colors and useful
-  front, back, and detail views.
-- Export a web-optimized GLB for interactive 360-degree product viewing.
-- Use the approved renders and model consistently in collection cards,
-  product details, cart, and showroom displays.
-- Validate visual quality, color accuracy, responsive behavior, and loading
-  performance before expanding the asset set.
-
-**First proof of concept:** Use a single T-shirt across a small sample of the
-reference colors. Approve its Blender material, lighting, renders, and browser
-GLB presentation before creating the remaining product assets.
-
-**Preservation status:** Planned. Start MVP 5 work on its feature branch; only
-mark it complete and create the `mvp-5` tag after the scope is validated and
-committed.
+**Preservation status:** In progress on its feature branch. Mark it complete
+and create the `mvp-5` tag only after the full scope is validated and committed.
 
 ## Future checkpoints
 

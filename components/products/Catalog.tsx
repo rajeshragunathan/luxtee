@@ -9,7 +9,7 @@ type CatalogProps = {
   showFilters?: boolean;
 };
 
-type SortOrder = "featured" | "price-low" | "price-high" | "rating";
+type SortOrder = "featured" | "price-low" | "price-high";
 
 export default function Catalog({
   products,
@@ -42,8 +42,6 @@ export default function Catalog({
         return matching.sort((a, b) => a.price - b.price);
       case "price-high":
         return matching.sort((a, b) => b.price - a.price);
-      case "rating":
-        return matching.sort((a, b) => b.rating - a.rating);
       default:
         return matching;
     }
@@ -55,7 +53,7 @@ export default function Catalog({
         <div className="mb-8 space-y-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <label className="sr-only" htmlFor="catalog-search">
-              Search T-shirts
+              Search products
             </label>
             <input
               id="catalog-search"
@@ -77,7 +75,6 @@ export default function Catalog({
                 <option value="featured">Featured</option>
                 <option value="price-low">Price: low to high</option>
                 <option value="price-high">Price: high to low</option>
-                <option value="rating">Top rated</option>
               </select>
             </label>
           </div>
@@ -113,7 +110,7 @@ export default function Catalog({
         </div>
       ) : (
         <p className="rounded-2xl border border-zinc-800 px-6 py-16 text-center text-zinc-400">
-          No T-shirts match that search. Try another name or category.
+          No products match that search. Try another name or category.
         </p>
       )}
     </div>

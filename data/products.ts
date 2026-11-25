@@ -1,244 +1,155 @@
 import type { Product } from "@/types/product";
 
-export const products: Product[] = [
+type ProductImageGroup = {
+  sourceFolder: string;
+  assetFolder: string;
+  category: string;
+  idPrefix: string;
+  slugPrefix: string;
+  namePrefix: string;
+  sourceIds: string[];
+  pricePool: number[];
+  colorFor: (sourceId: string) => string;
+};
+
+const ids = (start: number, end: number) =>
+  Array.from({ length: end - start + 1 }, (_, index) =>
+    String(start + index),
+  );
+
+const productImageGroups: ProductImageGroup[] = [
   {
-    id: "TS001",
-    slug: "essential-oversized-tee",
-    name: "Essential Oversized Tee",
-    category: "Oversized",
-    price: 899,
-    rating: 4.8,
-    reviews: 234,
-    material: "240 GSM Premium Cotton",
-    colors: ["Black", "White", "Olive", "Beige", "Navy", "Red", "Maroon", "Yellow"],
-    sizes: ["S", "M", "L", "XL", "XXL"],
+    sourceFolder: "collar",
+    assetFolder: "collared-polos",
+    category: "Collared Polos",
+    idPrefix: "POL",
+    slugPrefix: "collared-polo",
+    namePrefix: "Accent Collar Polo",
+    sourceIds: ids(1, 18),
+    pricePool: [799, 899, 999, 1099, 1199],
+    colorFor: (sourceId) =>
+      ["13", "15", "17", "18"].includes(sourceId) ? "Yellow" : "White",
   },
   {
-    id: "TS002",
-    slug: "urban-street-graphic-tee",
-    name: "Urban Street Graphic Tee",
-    category: "Graphic",
-    price: 1199,
-    rating: 4.9,
-    reviews: 156,
-    material: "220 GSM Cotton",
-    colors: ["Black", "Charcoal", "White"],
-    sizes: ["S", "M", "L", "XL"],
+    sourceFolder: "round-neck",
+    assetFolder: "round-neck-tees",
+    category: "Round-Neck Tees",
+    idPrefix: "RNT",
+    slugPrefix: "round-neck-tee",
+    namePrefix: "Contrast Crew Tee",
+    sourceIds: ids(17, 22),
+    pricePool: [799, 899, 999, 1099],
+    colorFor: () => "White",
   },
   {
-    id: "TS003",
-    slug: "premium-heavyweight-tee",
-    name: "Premium Heavyweight Tee",
-    category: "Premium",
-    price: 1499,
-    rating: 4.9,
-    reviews: 464,
-    material: "300 GSM French Terry Cotton",
-    colors: ["Black", "Cream", "Forest Green", "Stone Grey", "White"],
-    sizes: ["M", "L", "XL", "XXL"],
+    sourceFolder: "high-neck",
+    assetFolder: "high-neck-tops",
+    category: "High-Neck Track Tops",
+    idPrefix: "HNT",
+    slugPrefix: "high-neck-track-top",
+    namePrefix: "Mock-Neck Track Top",
+    sourceIds: ids(32, 40),
+    pricePool: [1099, 1199, 1299, 1399, 1499],
+    colorFor: (sourceId) =>
+      Number(sourceId) % 2 === 1 ? "Black / Charcoal" : "Black",
   },
   {
-    id: "TS004",
-    slug: "minimal-signature-tee",
-    name: "Minimal Signature Tee",
-    category: "Minimal",
-    price: 999,
-    rating: 4.7,
-    reviews: 198,
-    material: "220 GSM Organic Cotton",
-    colors: ["White", "Black", "Sand", "Mocha", "Navy"],
-    sizes: ["S", "M", "L", "XL"],
+    sourceFolder: "high-neck-side-pocket",
+    assetFolder: "high-neck-pocket-tops",
+    category: "High-Neck Pocket Tops",
+    idPrefix: "HNP",
+    slugPrefix: "high-neck-pocket-top",
+    namePrefix: "Pocket Mock-Neck Top",
+    sourceIds: ids(32, 40),
+    pricePool: [1199, 1299, 1399, 1499, 1599],
+    colorFor: (sourceId) =>
+      Number(sourceId) % 2 === 1 ? "Black / Charcoal" : "Black",
   },
   {
-    id: "TS005",
-    slug: "vintage-wash-tee",
-    name: "Vintage Wash Tee",
-    category: "Vintage",
-    price: 1299,
-    rating: 4.8,
-    reviews: 289,
-    material: "250 GSM Washed Cotton",
-    colors: ["Faded Black", "Dusty Blue", "Vintage Brown", "Maroon"],
-    sizes: ["S", "M", "L", "XL"],
+    sourceFolder: "hoodie",
+    assetFolder: "hoodies",
+    category: "Hoodies",
+    idPrefix: "HOD",
+    slugPrefix: "hoodie",
+    namePrefix: "Everyday Hoodie",
+    sourceIds: ids(23, 31),
+    pricePool: [1299, 1399, 1499, 1599, 1699],
+    colorFor: (sourceId) =>
+      ["24", "26", "28", "30"].includes(sourceId)
+        ? "Black / Charcoal"
+        : "Black",
   },
   {
-    id: "TS006",
-    slug: "luxury-cotton-crew",
-    name: "Luxury Cotton Crew",
-    category: "Premium",
-    price: 1099,
-    rating: 4.7,
-    reviews: 145,
-    material: "220 GSM Cotton",
-    colors: ["White", "Navy", "Olive", "Yellow"],
-    sizes: ["S", "M", "L", "XL"],
+    sourceFolder: "sports-jersey",
+    assetFolder: "sports-jerseys",
+    category: "Sports Jerseys",
+    idPrefix: "SPJ",
+    slugPrefix: "sports-jersey",
+    namePrefix: "Blue-Accent Sports Jersey",
+    sourceIds: ids(41, 49),
+    pricePool: [999, 1099, 1199, 1299, 1399],
+    colorFor: () => "White",
   },
   {
-    id: "TS007",
-    slug: "tokyo-street-tee",
-    name: "Tokyo Street Tee",
-    category: "Graphic",
-    price: 1399,
-    rating: 4.9,
-    reviews: 201,
-    material: "240 GSM Cotton",
-    colors: ["Black", "White", "Red"],
-    sizes: ["M", "L", "XL"],
-  },
-  {
-    id: "TS008",
-    slug: "classic-everyday-tee",
-    name: "Classic Everyday Tee",
-    category: "Essentials",
-    price: 799,
-    rating: 4.6,
-    reviews: 310,
-    material: "180 GSM Cotton",
-    colors: ["White", "Black", "Grey"],
-    sizes: ["S", "M", "L", "XL"],
-  },
-  {
-    id: "TS009",
-    slug: "monochrome-oversized",
-    name: "Monochrome Oversized",
-    category: "Oversized",
-    price: 999,
-    rating: 4.8,
-    reviews: 192,
-    material: "240 GSM Cotton",
-    colors: ["Black", "Grey", "Cream"],
-    sizes: ["M", "L", "XL", "XXL"],
-  },
-  {
-    id: "TS010",
-    slug: "summer-relaxed-tee",
-    name: "Summer Relaxed Tee",
-    category: "Casual",
-    price: 899,
-    rating: 4.5,
-    reviews: 164,
-    material: "200 GSM Cotton",
-    colors: ["Sky Blue", "White", "Sand"],
-    sizes: ["S", "M", "L"],
-  },
-  {
-    id: "TS011",
-    slug: "athletic-performance-tee",
-    name: "Athletic Performance Tee",
-    category: "Sports",
-    price: 1299,
-    rating: 4.8,
-    reviews: 432,
-    material: "Moisture-Wicking Blend",
-    colors: ["Black", "Blue", "Red"],
-    sizes: ["S", "M", "L", "XL"],
-  },
-  {
-    id: "TS012",
-    slug: "minimal-drop-shoulder",
-    name: "Minimal Drop Shoulder",
-    category: "Minimal",
-    price: 1399,
-    rating: 4.9,
-    reviews: 137,
-    material: "250 GSM Cotton",
-    colors: ["Cream", "Olive", "White"],
-    sizes: ["M", "L", "XL"],
-  },
-  {
-    id: "TS013",
-    slug: "urban-essentials-tee",
-    name: "Urban Essentials Tee",
-    category: "Essentials",
-    price: 999,
-    rating: 4.7,
-    reviews: 267,
-    material: "220 GSM Cotton",
-    colors: ["Black", "White", "Mocha"],
-    sizes: ["S", "M", "L", "XL"],
-  },
-  {
-    id: "TS014",
-    slug: "heritage-cotton-tee",
-    name: "Heritage Cotton Tee",
-    category: "Premium",
-    price: 1199,
-    rating: 4.8,
-    reviews: 184,
-    material: "240 GSM Cotton",
-    colors: ["Stone", "Olive", "Navy"],
-    sizes: ["S", "M", "L", "XL"],
-  },
-  {
-    id: "TS015",
-    slug: "limited-edition-graphic",
-    name: "Limited Edition Graphic",
-    category: "Limited",
-    price: 1599,
-    rating: 4.9,
-    reviews: 89,
-    material: "Premium Cotton Blend",
-    colors: ["Black", "White"],
-    sizes: ["M", "L", "XL"],
-  },
-  {
-    id: "TS016",
-    slug: "premium-lounge-tee",
-    name: "Premium Lounge Tee",
-    category: "Casual",
-    price: 999,
-    rating: 4.7,
-    reviews: 124,
-    material: "220 GSM Cotton",
-    colors: ["Sand", "White", "Grey"],
-    sizes: ["S", "M", "L", "XL"],
-  },
-  {
-    id: "TS017",
-    slug: "street-culture-tee",
-    name: "Street Culture Tee",
-    category: "Graphic",
-    price: 1299,
-    rating: 4.8,
-    reviews: 209,
-    material: "240 GSM Cotton",
-    colors: ["Black", "White", "Green"],
-    sizes: ["M", "L", "XL"],
-  },
-  {
-    id: "TS018",
-    slug: "heavy-cotton-box-fit",
-    name: "Heavy Cotton Box Fit",
-    category: "Oversized",
-    price: 1499,
-    rating: 4.9,
-    reviews: 317,
-    material: "300 GSM Cotton",
-    colors: ["Chocolate", "Cream", "Black"],
-    sizes: ["M", "L", "XL", "XXL"],
-  },
-  {
-    id: "TS019",
-    slug: "core-collection-tee",
-    name: "Core Collection Tee",
-    category: "Essentials",
-    price: 899,
-    rating: 4.7,
-    reviews: 411,
-    material: "200 GSM Cotton",
-    colors: ["White", "Black", "Grey", "Navy"],
-    sizes: ["S", "M", "L", "XL"],
-  },
-  {
-    id: "TS020",
-    slug: "modern-luxury-tee",
-    name: "Modern Luxury Tee",
-    category: "Premium",
-    price: 1699,
-    rating: 4.9,
-    reviews: 534,
-    material: "320 GSM Luxury Cotton",
-    colors: ["Black", "Cream", "Stone", "Olive"],
-    sizes: ["M", "L", "XL", "XXL"],
+    sourceFolder: "others",
+    assetFolder: "training-tops",
+    category: "Training Layers",
+    idPrefix: "TRL",
+    slugPrefix: "training-layer",
+    namePrefix: "Mock-Neck Training Layer",
+    sourceIds: ["r0", "r1", "r2", "r3", "r4", "r5"],
+    pricePool: [1099, 1199, 1299, 1399, 1499],
+    colorFor: (sourceId) => {
+      if (sourceId === "r0") {
+        return "White";
+      }
+      return ["r2", "r4"].includes(sourceId) ? "Black / Charcoal" : "Black";
+    },
   },
 ];
+
+function randomPrice(pool: number[], seed: string) {
+  let hash = 0x811c9dc5;
+  for (const character of seed) {
+    hash = Math.imul(hash ^ character.charCodeAt(0), 0x01000193);
+  }
+  return pool[(hash >>> 0) % pool.length];
+}
+
+const productsByGroup = productImageGroups.map((group) =>
+  group.sourceIds.map((sourceId, index): Product => {
+    const number = String(index + 1).padStart(2, "0");
+    const color = group.colorFor(sourceId);
+    const imageBase = `/images/products/catalog/${group.assetFolder}/${sourceId}`;
+
+    return {
+      id: `${group.idPrefix}${number}`,
+      slug: `${group.slugPrefix}-${number}`,
+      name: `${group.namePrefix} ${number}`,
+      category: group.category,
+      price: randomPrice(group.pricePool, `${group.sourceFolder}/${sourceId}`),
+      rating: 0,
+      reviews: 0,
+      material: "Product details coming soon",
+      colors: [color],
+      sizes: ["S", "M", "L", "XL"],
+      images: {
+        front: `${imageBase}-f.webp`,
+        back: `${imageBase}-b.webp`,
+        side: `${imageBase}-s.webp`,
+        color,
+      },
+    };
+  }),
+);
+
+export const products: Product[] = [];
+const productCount = Math.max(...productsByGroup.map((group) => group.length));
+for (let index = 0; index < productCount; index += 1) {
+  for (const group of productsByGroup) {
+    const product = group[index];
+    if (product) {
+      products.push(product);
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import ProductViewer3D from "@/components/products/ProductViewer3D";
+import ProductPhotoGallery from "@/components/products/ProductPhotoGallery";
 import {
   getColorValue,
   getProductShowcaseColor,
@@ -27,7 +27,7 @@ export default function ProductDetails({ product }: { product: Product }) {
   return (
     <section className="mx-auto grid max-w-7xl gap-10 px-6 py-12 md:grid-cols-2 md:gap-16 md:py-20">
       <div className="md:sticky md:top-28 md:self-start">
-        <ProductViewer3D product={product} color={selectedColor} />
+        <ProductPhotoGallery product={product} color={selectedColor} />
       </div>
 
       <div className="py-2">
@@ -39,13 +39,16 @@ export default function ProductDetails({ product }: { product: Product }) {
         </h1>
         <div className="mt-4 flex items-center gap-3">
           <p className="text-xl text-white">{formatPrice(product.price)}</p>
-          <span className="text-sm text-zinc-500">
-            ★ {product.rating.toFixed(1)} · {product.reviews} reviews
-          </span>
+          {product.reviews > 0 && (
+            <span className="text-sm text-zinc-500">
+              ★ {product.rating.toFixed(1)} · {product.reviews} reviews
+            </span>
+          )}
         </div>
         <p className="mt-6 max-w-lg leading-7 text-zinc-400">
-          A considered everyday staple in {product.material.toLowerCase()}.
-          Choose your color and fit to add it to your bag.
+          {product.material === "Product details coming soon"
+            ? "A versatile everyday layer. Choose your color and size to add it to your bag."
+            : `A considered everyday staple in ${product.material.toLowerCase()}. Choose your color and fit to add it to your bag.`}
         </p>
 
         <div className="mt-9">
