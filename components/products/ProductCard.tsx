@@ -18,7 +18,11 @@ export default function ProductCard({ product }: { product: Product }) {
     <article className="group">
       <Link href={`/products/${product.slug}`} className="block">
         <div className="relative">
-          <ProductPhotoThumbnail product={product} color={showcaseColor} />
+          <ProductPhotoThumbnail
+            product={product}
+            color={showcaseColor}
+            puffed
+          />
           <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[10px] uppercase tracking-[0.12em] text-zinc-700 opacity-0 transition group-hover:opacity-100">
             View details
           </span>

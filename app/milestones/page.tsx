@@ -60,11 +60,12 @@ const milestones = [
     name: "MVP 5 / In progress",
     title: "Real product photo catalog",
     description:
-      "The catalog now uses supplied product photos, with front, back, and side views instead of generated garment previews.",
+      "The showroom and collection cards wrap supplied front and back photos onto softly inflated 3D garment surfaces.",
     features: [
       "Done: 66 sample listings mapped to seven supplied image categories",
       "Done: front, back, and side photo galleries for every product",
-      "Done: supplied photos used in collection cards, product pages, cart, and showroom displays",
+      "Done: supplied photos across cards, product pages, cart, and showroom displays",
+      "Done: alpha-shaped, inflated photo surfaces with no mismatched colored garment backing",
       "Draft prices randomized by category; sample sizes shown as S–XL",
     ],
     archive: "In progress - catalog photos are integrated; product details and inventory need confirmation",
