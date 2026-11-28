@@ -68,8 +68,10 @@ red, black, white, navy, maroon, and yellow palette.
 and showroom instead of generated garment imagery.
 
 **Selected approach:** Use the front, back, and side images supplied in
-`docs/`, optimized as WebP for the website. Keep the 3D showroom environment,
-but display clothing using the supplied images.
+`docs/`, optimized as WebP for the website. Preserve the front and back photos
+as textures on gently inflated 3D garment surfaces, shaped from each photo's
+transparent silhouette. Keep the 3D wooden hangers and avoid mismatched colored
+garment backing.
 
 **Current implementation:** 66 sample products now map to the seven image
 folders in `docs/`: collared polos, round-neck tees, high-neck track tops,
@@ -78,8 +80,10 @@ product has front, back, and side photos used in collection cards, product
 galleries, cart thumbnails, and showroom displays. Draft prices are assigned
 deterministically from category-specific ranges between ₹799 and ₹1,699;
 sample sizes are S–XL, and unconfirmed material/review details are not invented.
-The showroom architecture remains 3D, while its garments use the supplied
-product photos.
+The collection cards and showroom map the supplied front and back product
+photos onto softly inflated surfaces. Each surface follows the alpha silhouette
+and rounds outward from the garment's edges; the photos remain the visible
+fabric. The supplied 3D wooden hangers remain separate from the garments.
 
 **Preservation status:** In progress on its feature branch. Mark it complete
 and create the `mvp-5` tag only after the full scope is validated and committed.

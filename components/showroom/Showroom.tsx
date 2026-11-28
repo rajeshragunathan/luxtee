@@ -19,9 +19,20 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { formatPrice } from "@/lib/format-price";
 import { getProductShowcaseColor } from "@/components/products/product-colors";
 import { disposeScene } from "@/components/three/scene-utils";
+import {
+  createHangerInstances,
+  createGarmentPhotoMesh,
+  disposeHangerTemplate,
+  loadGarmentPhotoTexture,
+  loadHangerTemplate,
+  RACK_RAIL_RADIUS,
+  type GarmentPlacement,
+  type HangerTemplate,
+} from "@/components/three/garment-models";
 import type { Product } from "@/types/product";
 
 type WalkableStoreProps = {
@@ -40,6 +51,32 @@ const rackAssignments = [
   { title: "SPORTS JERSEYS", category: "Sports Jerseys", start: 0, end: 9, x: 6 },
   { title: "TRAINING LAYERS", category: "Training Layers", start: 0, end: 6, x: 8 },
 ] as const;
+
+const rackRailHeight = 2.35;
+
+function getGarmentPlacements(products: Product[]): GarmentPlacement[] {
+  return rackAssignments.flatMap((assignment) => {
+    const assignedProducts = products
+      .filter((product) => product.category === assignment.category)
+      .slice(assignment.start, assignment.end);
+    const count = assignedProducts.length;
+    const spreadStep = Math.min(1.25, 8.5 / Math.max(count - 1, 1));
+    const photoHeight = count > 6 ? 1 : 1.25;
+    const garmentLift = photoHeight < 1.25 ? 0.05 : 0;
+    const rotationY = assignment.x < 0 ? Math.PI / 2 : -Math.PI / 2;
+
+    return assignedProducts.map((product, index) => ({
+      product,
+      position: new THREE.Vector3(
+        assignment.x,
+        1.4 + garmentLift,
+        (index - (count - 1) / 2) * spreadStep,
+      ),
+      rotationY,
+      photoHeight,
+    }));
+  });
+}
 
 function addBox(
   scene: THREE.Scene,
@@ -352,14 +389,7 @@ function addSign(
   scene.add(sign);
 }
 
-function buildStoreScene(
-  scene: THREE.Scene,
-  products: Product[],
-  pickableObjects: THREE.Object3D[],
-  productsByObject: Map<THREE.Object3D, Product>,
-  isDisposed: () => boolean,
-  onPhotoError: (message: string) => void,
-) {
+function buildStoreScene(scene: THREE.Scene) {
   const woodTexture = createWoodTexture();
   const plasterTexture = createPlasterTexture();
 
@@ -561,33 +591,6 @@ function buildStoreScene(
     color: "#b5a48c",
     roughness: 0.58,
   });
-  const photoLoader = new THREE.TextureLoader();
-  const hangerGeometry = new THREE.PlaneGeometry(1, 1);
-  const hangerMaterial = new THREE.MeshBasicMaterial({
-    transparent: true,
-    opacity: 0,
-    alphaTest: 0.04,
-    depthWrite: false,
-  });
-  photoLoader.load(
-    "/images/showroom/wooden-hanger.png",
-    (texture) => {
-      if (isDisposed()) {
-        texture.dispose();
-        return;
-      }
-      texture.colorSpace = THREE.SRGBColorSpace;
-      hangerMaterial.map = texture;
-      hangerMaterial.opacity = 1;
-      hangerMaterial.needsUpdate = true;
-    },
-    undefined,
-    () => {
-      if (!isDisposed()) {
-        onPhotoError("The reference hanger photo could not be loaded.");
-      }
-    },
-  );
   addBox(scene, [3.8, 0.72, 1.35], [0, 0.38, -6.45], tableMaterial);
   addBox(scene, [4, 0.1, 1.5], [0, 0.79, -6.45], rackMaterial);
   addDisplayDecor(scene);
@@ -595,106 +598,22 @@ function buildStoreScene(
   addSign(scene, "LUXTEE", [0, 2.35, -9.72]);
 
   function addProductRail(assignment: (typeof rackAssignments)[number]) {
-    const assignedProducts = products
-      .filter((product) => product.category === assignment.category)
-      .slice(assignment.start, assignment.end);
     const railX = assignment.x;
-    const railStart = new THREE.Vector3(railX, 2.45, -4.8);
-    const railEnd = new THREE.Vector3(railX, 2.45, 4.8);
+    const railStart = new THREE.Vector3(railX, rackRailHeight, -4.8);
+    const railEnd = new THREE.Vector3(railX, rackRailHeight, 4.8);
 
-    addCylinderBetween(scene, railStart, railEnd, 0.055, rackMaterial);
+    addCylinderBetween(scene, railStart, railEnd, RACK_RAIL_RADIUS, rackMaterial);
 
     for (const z of [-4.8, 4.8]) {
       addCylinderBetween(
         scene,
         new THREE.Vector3(railX, 0.08, z),
-        new THREE.Vector3(railX, 2.45, z),
+        new THREE.Vector3(railX, rackRailHeight, z),
         0.06,
         rackMaterial,
       );
       addBox(scene, [0.42, 0.09, 0.42], [railX, 0.06, z], rackMaterial);
     }
-
-    const count = assignedProducts.length;
-    const spreadStep = Math.min(1.25, 8.5 / Math.max(count - 1, 1));
-    const photoHeight = count > 6 ? 1 : 1.25;
-    assignedProducts.forEach((product, index) => {
-      const spread = (index - (count - 1) / 2) * spreadStep;
-      const position = new THREE.Vector3(railX, 1.4, spread);
-      const rotationY = railX < 0 ? Math.PI / 2 : -Math.PI / 2;
-      const views = [
-        { source: product.images?.front, rotation: rotationY },
-        { source: product.images?.back, rotation: rotationY + Math.PI },
-      ].filter((view): view is { source: string; rotation: number } =>
-        Boolean(view.source),
-      );
-      for (const view of views) {
-        const material = new THREE.MeshBasicMaterial({
-          transparent: true,
-          opacity: 0,
-          alphaTest: 0.08,
-          depthWrite: false,
-        });
-        const photo = new THREE.Mesh(
-          new THREE.PlaneGeometry(1, 1),
-          material,
-        );
-        photo.position.copy(position);
-        photo.rotation.y = view.rotation;
-        photo.position.add(
-          new THREE.Vector3(0, 0, 0.006).applyAxisAngle(
-            new THREE.Vector3(0, 1, 0),
-            view.rotation,
-          ),
-        );
-        photo.scale.set(0.95, photoHeight, 1);
-        photo.userData.productId = product.id;
-        scene.add(photo);
-        pickableObjects.push(photo);
-        productsByObject.set(photo, product);
-
-        photoLoader.load(
-          view.source,
-          (texture) => {
-            if (isDisposed()) {
-              texture.dispose();
-              return;
-            }
-            texture.colorSpace = THREE.SRGBColorSpace;
-            material.map = texture;
-            material.opacity = 1;
-            photo.scale.set(
-              photoHeight * (texture.image.width / texture.image.height),
-              photoHeight,
-              1,
-            );
-            material.needsUpdate = true;
-          },
-          undefined,
-          () => {
-            if (!isDisposed()) {
-              onPhotoError(
-                `The ${product.name} photo could not be loaded in the showroom.`,
-              );
-            }
-          },
-        );
-
-        const hanger = new THREE.Mesh(hangerGeometry, hangerMaterial);
-        hanger.position.set(railX, 2.16, spread);
-        hanger.rotation.y = view.rotation;
-        hanger.position.add(
-          new THREE.Vector3(0, 0, 0.01).applyAxisAngle(
-            new THREE.Vector3(0, 1, 0),
-            view.rotation,
-          ),
-        );
-        hanger.scale.set(0.64, 0.68, 1);
-        hanger.userData.productId = product.id;
-        scene.add(hanger);
-      }
-
-    });
 
     addSign(scene, assignment.title, [railX, 3.45, -4.5]);
   }
@@ -757,7 +676,7 @@ export default function Showroom({ products }: WalkableStoreProps) {
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1;
     renderer.domElement.tabIndex = 0;
     renderer.domElement.setAttribute(
       "aria-label",
@@ -767,12 +686,19 @@ export default function Showroom({ products }: WalkableStoreProps) {
     renderer.domElement.style.cursor = "grab";
     sceneViewport.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight("#f4fbff", "#b39e80", 2.25));
-    const keyLight = new THREE.DirectionalLight("#fff3dc", 2.8);
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const environmentScene = new RoomEnvironment();
+    const environmentTarget = pmremGenerator.fromScene(environmentScene);
+    scene.environment = environmentTarget.texture;
+
+    scene.add(new THREE.HemisphereLight("#f4fbff", "#b39e80", 1.6));
+    const keyLight = new THREE.DirectionalLight("#fff3dc", 2.2);
     keyLight.position.set(13, 7.5, -1.5);
     keyLight.target.position.set(0, 0.6, -1.5);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.bias = -0.00015;
+    keyLight.shadow.normalBias = 0.035;
     keyLight.shadow.camera.left = -12;
     keyLight.shadow.camera.right = 12;
     keyLight.shadow.camera.top = 12;
@@ -782,16 +708,106 @@ export default function Showroom({ products }: WalkableStoreProps) {
     scene.add(keyLight.target);
 
     let disposed = false;
+    let hangerTemplate: HangerTemplate | null = null;
     const pickableObjects: THREE.Object3D[] = [];
     const productsByObject = new Map<THREE.Object3D, Product>();
-    buildStoreScene(
-      scene,
-      products,
-      pickableObjects,
-      productsByObject,
-      () => disposed,
-      setPhotoError,
-    );
+    buildStoreScene(scene);
+    const placements = getGarmentPlacements(products);
+
+    for (const placement of placements) {
+      const { product, position, rotationY, photoHeight } = placement;
+      const frontSource = product.images?.front;
+      const backSource = product.images?.back;
+
+      void Promise.allSettled([
+        frontSource
+          ? loadGarmentPhotoTexture(frontSource)
+          : Promise.reject(
+              new Error(`Front photo is missing for ${product.name}.`),
+            ),
+        backSource
+          ? loadGarmentPhotoTexture(backSource)
+          : Promise.reject(
+              new Error(`Back photo is missing for ${product.name}.`),
+            ),
+      ]).then((results) => {
+        if (disposed) {
+          for (const result of results) {
+            if (result.status === "fulfilled") {
+              result.value.texture.dispose();
+            }
+          }
+          return;
+        }
+
+        const failed = results.find((result) => result.status === "rejected");
+        if (failed?.status === "rejected") {
+          for (const result of results) {
+            if (result.status === "fulfilled") {
+              result.value.texture.dispose();
+            }
+          }
+          const error =
+            failed.reason instanceof Error
+              ? failed.reason.message
+              : String(failed.reason);
+          setPhotoError(error);
+          return;
+        }
+
+        const [frontResult, backResult] = results;
+        if (
+          frontResult.status !== "fulfilled" ||
+          backResult.status !== "fulfilled"
+        ) {
+          return;
+        }
+
+        const display = new THREE.Group();
+        display.position.copy(position);
+        display.rotation.y = rotationY;
+        const front = createGarmentPhotoMesh(
+          frontResult.value,
+          photoHeight,
+          1,
+        );
+        const back = createGarmentPhotoMesh(
+          backResult.value,
+          photoHeight,
+          -1,
+        );
+        for (const photo of [front, back]) {
+          photo.userData.productId = product.id;
+          display.add(photo);
+          pickableObjects.push(photo);
+          productsByObject.set(photo, product);
+        }
+        scene.add(display);
+      });
+    }
+
+    void loadHangerTemplate()
+      .then((template) => {
+        if (disposed) {
+          disposeHangerTemplate(template);
+          return;
+        }
+        hangerTemplate = template;
+        for (const mesh of createHangerInstances(
+          placements,
+          template,
+          rackRailHeight,
+        )) {
+          scene.add(mesh);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!disposed) {
+          const message =
+            error instanceof Error ? error.message : String(error);
+          setPhotoError(`3D hangers could not be loaded. ${message}`);
+        }
+      });
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -1021,6 +1037,12 @@ export default function Showroom({ products }: WalkableStoreProps) {
       renderer.domElement.removeEventListener("pointercancel", onPointerUp);
       movementKeys.clear();
       disposeScene(scene);
+      if (hangerTemplate) {
+        disposeHangerTemplate(hangerTemplate);
+      }
+      disposeScene(environmentScene);
+      environmentTarget.dispose();
+      pmremGenerator.dispose();
       renderer.dispose();
       if (sceneViewport.contains(renderer.domElement)) {
         sceneViewport.removeChild(renderer.domElement);
